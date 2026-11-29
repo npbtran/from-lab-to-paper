@@ -91,7 +91,10 @@
 
   const ready = FLP.supabaseReady();
   if (!ready) {
-    document.getElementById("closed").classList.remove("hidden");
+    const box = document.getElementById("closed");
+    box.classList.remove("hidden");
+    const ct = FLP.contactHTML();
+    if (ct) box.insertAdjacentHTML("beforeend", ` Muốn đăng ký trước hoặc hỏi thêm, liên hệ giảng viên qua ${ct}.`);
     document.getElementById("submit").disabled = true;
   }
 

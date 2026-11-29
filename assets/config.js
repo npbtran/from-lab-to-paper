@@ -10,7 +10,10 @@ window.FLP_CONFIG = {
   BANK: { bankId: "", accountNo: "", accountName: "" },
 
   // Email liên hệ hiển thị trên site
-  CONTACT_EMAIL: "",
+  CONTACT_EMAIL: "anita.baotran@gmail.com",
+
+  // Số Zalo liên hệ (chỉ chữ số, ví dụ "0912345678"). Để trống thì không hiện.
+  ZALO: "",
 
   // Link trang đặt lịch Google Calendar cho kèm 1-1
   BOOKING_URL: "",

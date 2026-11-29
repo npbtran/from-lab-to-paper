@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đăng ký – From Lab to Paper</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header id="site-head"></header>
+
+<section class="hero" style="padding-bottom:32px">
+  <div class="wrap narrow">
+    <div class="eyebrow">Đăng ký</div>
+    <h1 style="font-size:clamp(1.8rem,4vw,2.5rem)">Đăng ký khóa học</h1>
+    <p class="lead">Điền thông tin, chuyển khoản theo mã QR, rồi nhận mã kích hoạt qua email để vào học.</p>
+  </div>
+</section>
+
+<section style="padding-top:24px">
+  <div class="wrap narrow">
+    <div id="closed" class="notice hidden" style="margin-bottom:18px">Hệ thống đăng ký đang được thiết lập và sẽ mở sớm. Bạn có thể xem <a href="bai-hoc-mau.html">bài học thử</a> trong lúc chờ.</div>
+
+    <form id="order" class="card">
+      <div class="field">
+        <label for="package">Gói học</label>
+        <select id="package" name="package" required>
+          <option value="self">Tự học</option>
+          <option value="feedback">Có góp ý</option>
+          <option value="group">Nhóm viết bài (đăng ký nhận thông báo đợt mới)</option>
+          <option value="tutor1">Kèm 1-1 · 1 buổi</option>
+          <option value="tutor3">Kèm 1-1 · Gói đề cương 3 buổi</option>
+          <option value="tutor5">Kèm 1-1 · Gói bài báo 5 buổi</option>
+        </select>
+        <div class="hint">Học phí: <b id="price"></b></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="full_name">Họ và tên</label><input id="full_name" name="full_name" required autocomplete="name"></div>
+        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required autocomplete="email"><div class="hint">Mã kích hoạt sẽ gửi về email này.</div></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="organization">Trường hoặc đơn vị</label><input id="organization" name="organization"></div>
+        <div class="field"><label for="field">Ngành</label><input id="field" name="field" placeholder="Ví dụ: Công nghệ sinh học"></div>
+      </div>
+      <div class="field">
+        <label for="level">Bạn là</label>
+        <select id="level" name="level">
+          <option value="undergrad">Sinh viên đại học</option>
+          <option value="master">Học viên cao học</option>
+          <option value="phd">Nghiên cứu sinh</option>
+          <option value="lecturer">Giảng viên, nghiên cứu viên</option>
+          <option value="other">Khác</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="check"><input type="checkbox" id="terms" required><span>Tôi đã đọc và đồng ý với <a href="chinh-sach.html" target="_blank">điều khoản sử dụng và chính sách dữ liệu</a>.</span></label>
+      </div>
+      <button class="btn" type="submit" id="submit">Tạo đơn đăng ký</button>
+      <p class="hint" style="margin-top:10px">Việc tham gia nghiên cứu (nếu có) sẽ được hỏi riêng khi bạn kích hoạt tài khoản và không ảnh hưởng đến việc học.</p>
+    </form>
+
+    <div id="result" class="card hidden">
+      <h2>Đơn của bạn đã được tạo</h2>
+      <p>Mã đơn: <span class="code" id="order-code"></span></p>
+      <div class="qr-box" id="qr-wrap">
+        <img id="qr" alt="Mã QR chuyển khoản" width="260" height="260">
+        <div>
+          <p><b>Chuyển khoản theo thông tin sau:</b></p>
+          <p id="bank-info"></p>
+          <p>Nội dung chuyển khoản: <span class="code" id="transfer-note"></span></p>
+          <p class="notice">Ghi đúng nội dung chuyển khoản để giảng viên đối chiếu. Sau khi xác nhận (thường trong vòng 24 giờ), bạn sẽ nhận email kèm mã kích hoạt.</p>
+        </div>
+      </div>
+      <p id="free-note" class="notice ok hidden">Gói này chưa thu phí. Bạn sẽ nhận email khi có đợt học mới.</p>
+    </div>
+  </div>
+</section>
+
+<footer id="site-foot"></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/config.js"></script>
+<script src="assets/site.js"></script>
+<script>
+(function () {
+  const cfg = FLP.cfg();
+  const pkg = document.getElementById("package");
+  const want = new URLSearchParams(location.search).get("goi");
+  if (want && [...pkg.options].some(o => o.value === want)) pkg.value = want;
+  const showPrice = () => document.getElementById("price").textContent = FLP.price(pkg.value);
+  pkg.addEventListener("change", showPrice); showPrice();
+
+  const ready = FLP.supabaseReady();
+  if (!ready) {
+    document.getElementById("closed").classList.remove("hidden");
+    document.getElementById("submit").disabled = true;
+  }
+
+  function makeCode() {
+    const abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    let s = ""; for (let i = 0; i < 6; i++) s += abc[Math.floor(Math.random() * abc.length)];
+    return "FLP" + s;
+  }
+
+  document.getElementById("order").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!ready) return;
+    const btn = document.getElementById("submit"); btn.disabled = true; btn.textContent = "Đang tạo đơn…";
+    const f = new FormData(e.target);
+    const code = makeCode();
+    const amount = (cfg.PRICES || {})[pkg.value] || 0;
+    const row = {
+      order_code: code, package: pkg.value, amount,
+      full_name: f.get("full_name").trim(), email: f.get("email").trim().toLowerCase(),
+      organization: (f.get("organization") || "").trim(), field: (f.get("field") || "").trim(),
+      level: f.get("level"), terms_accepted_at: new Date().toISOString()
+    };
+    const { error } = await FLP.client().from("orders").insert(row);
+    if (error) {
+      btn.disabled = false; btn.textContent = "Tạo đơn đăng ký";
+      alertBox("Chưa tạo được đơn. Vui lòng thử lại sau ít phút." + (cfg.CONTACT_EMAIL ? " Nếu vẫn lỗi, liên hệ " + cfg.CONTACT_EMAIL + "." : ""));
+      return;
+    }
+    e.target.classList.add("hidden");
+    const res = document.getElementById("result"); res.classList.remove("hidden");
+    document.getElementById("order-code").textContent = code;
+    const b = cfg.BANK || {};
+    if (amount > 0 && b.bankId && b.accountNo) {
+      const qs = new URLSearchParams({ amount: String(amount), addInfo: code, accountName: b.accountName || "" });
+      document.getElementById("qr").src = `https://img.vietqr.io/image/${encodeURIComponent(b.bankId)}-${encodeURIComponent(b.accountNo)}-compact2.png?${qs}`;
+      document.getElementById("bank-info").innerHTML = `Ngân hàng: <b>${b.bankId}</b><br>Số tài khoản: <b>${b.accountNo}</b><br>Chủ tài khoản: <b>${b.accountName}</b><br>Số tiền: <b>${amount.toLocaleString("vi-VN")} đ</b>`;
+      document.getElementById("transfer-note").textContent = code;
+    } else {
+      document.getElementById("qr-wrap").classList.add("hidden");
+      document.getElementById("free-note").classList.remove("hidden");
+    }
+    res.scrollIntoView({ behavior: "smooth" });
+  });
+
+  function alertBox(msg) {
+    let n = document.getElementById("err");
+    if (!n) { n = document.createElement("p"); n.id = "err"; n.className = "notice"; document.getElementById("order").appendChild(n); }
+    n.textContent = msg;
+  }
+})();
+</script>
+</body>
+</html>

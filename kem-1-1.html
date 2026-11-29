@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kèm 1-1 – From Lab to Paper</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header id="site-head"></header>
+
+<section class="hero">
+  <div class="wrap narrow">
+    <div class="eyebrow">Kèm 1-1 trực tuyến</div>
+    <h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">Góp ý trực tiếp cho bài viết của bạn</h1>
+    <p class="lead">Làm việc riêng với TS. Nguyễn Phương Bảo Trân qua Zoom hoặc Google Meet trên chính bản nháp của bạn: đề cương, abstract, bài báo hoặc thư trả lời phản biện. Không cần mua khóa học trước.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="grid g3">
+      <div class="card pkg"><span class="tag">1 buổi · 60 phút</span><h3>Góp ý một bản nháp</h3><div class="price" data-price="tutor1"></div>
+        <ul><li>Một phần bài viết: Abstract, Introduction hoặc Discussion</li><li>Ghi chú góp ý gửi lại sau buổi</li></ul>
+        <a class="btn ghost" href="dang-ky.html?goi=tutor1">Chọn gói</a></div>
+      <div class="card pkg featured"><span class="tag">3 buổi · 60 phút</span><h3>Gói đề cương</h3><div class="price" data-price="tutor3"></div>
+        <ul><li>Đi từ ý tưởng đến đề cương hoàn chỉnh</li><li>Phù hợp sinh viên, học viên viết đề cương luận văn</li><li>Ghi chú góp ý sau mỗi buổi</li></ul>
+        <a class="btn" href="dang-ky.html?goi=tutor3">Chọn gói</a></div>
+      <div class="card pkg"><span class="tag">5 buổi · 60 phút</span><h3>Gói bài báo</h3><div class="price" data-price="tutor5"></div>
+        <ul><li>Hoàn thiện bản thảo trước khi nộp, hoặc trả lời phản biện</li><li>Phù hợp NCS, giảng viên trẻ</li><li>Ghi chú góp ý sau mỗi buổi</li></ul>
+        <a class="btn ghost" href="dang-ky.html?goi=tutor5">Chọn gói</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap narrow">
+    <h2>Quy trình</h2>
+    <ol>
+      <li>Chọn gói và chuyển khoản theo mã QR trên trang đăng ký.</li>
+      <li>Sau khi xác nhận thanh toán, bạn nhận email kèm <span id="booking-text">link đặt lịch</span>.</li>
+      <li>Gửi bản nháp ít nhất 48 giờ trước buổi học để giảng viên đọc trước.</li>
+      <li>Học trực tuyến qua Zoom hoặc Google Meet.</li>
+      <li>Nhận ghi chú góp ý bằng văn bản sau buổi học.</li>
+    </ol>
+    <h2 style="margin-top:1.4em">Lưu ý</h2>
+    <ul>
+      <li>Đổi lịch trước 24 giờ. Báo muộn hơn hoặc vắng mặt thì buổi đó được tính là đã học.</li>
+      <li>Giảng viên góp ý về cấu trúc, lập luận và ngôn ngữ; không viết hộ hay chỉnh sửa thay toàn bộ bài.</li>
+      <li>Buổi học không được ghi hình. Bản nháp của bạn chỉ dùng cho việc góp ý.</li>
+      <li>Số chỗ mỗi tháng có giới hạn.</li>
+    </ul>
+  </div>
+</section>
+
+<footer id="site-foot"></footer>
+<script src="assets/config.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.querySelectorAll("[data-price]").forEach(e=>e.textContent=FLP.price(e.dataset.price));
+</script>
+</body>
+</html>
